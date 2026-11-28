@@ -21,7 +21,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: |
+            21
+            25
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -45,7 +47,9 @@ jobs:
           echo "full_version=${IDE_VER}-${PLUGIN_VER}" >> "$GITHUB_OUTPUT"
 
       - name: Build plugin archive
-        run: ./gradlew buildPlugin -Pkotlua.plugin.version=${{ steps.ver.outputs.plugin_version }}
+        run: |
+          chmod +x gradlew
+          ./gradlew buildPlugin -Pkotlua.plugin.version=${{ steps.ver.outputs.plugin_version }}
 
       - name: Upload build artifact (for non-tag builds)
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
