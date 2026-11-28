@@ -58,36 +58,18 @@ jobs:
           name: kotlua-idea-plugin-${{ steps.ver.outputs.full_version }}
           path: build/distributions/*.zip
 
-      - name: Generate checksums and release notes
+      - name: Generate release notes
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: |
-          cd build/distributions
-          for f in *.zip; do
-            sha256sum "$f" > "${f}.sha256"
-            md5sum "$f" > "${f}.md5"
-          done
-
           {
             echo "## Compatibility"
             echo "- IntelliJ IDEA: \`${{ steps.ver.outputs.ide_version }}\` (\`sinceBuild=${{ steps.ver.outputs.since_build }}\`, \`untilBuild=${{ steps.ver.outputs.until_build }}\`)"
-            echo ""
-            echo "## Checksums"
-            echo "| File | SHA-256 | MD5 |"
-            echo "| --- | --- | --- |"
-            for f in *.zip; do
-              SHA=$(cut -d' ' -f1 "${f}.sha256")
-              MD5=$(cut -d' ' -f1 "${f}.md5")
-              echo "| \`$f\` | \`$SHA\` | \`$MD5\` |"
-            done
-          } > "${{ github.workspace }}/release-notes.md"
+          } > release-notes.md
 
       - name: Create GitHub Release
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            build/distributions/*.zip
-            build/distributions/*.zip.sha256
-            build/distributions/*.zip.md5
+          files: build/distributions/*.zip
           body_path: release-notes.md
           generate_release_notes: true
