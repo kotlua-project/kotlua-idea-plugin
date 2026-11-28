@@ -9,6 +9,7 @@ kotlin {
 
 dependencies {
     implementation(libs.kotlin.stdlib)
+    implementation(libs.kotlua.toolingModel)
     intellijPlatform {
         bundledPlugins(
             "org.jetbrains.kotlin",

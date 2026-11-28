@@ -18,7 +18,7 @@ class LuaIdePlatformKindTooling : IdePlatformKindTooling() {
         "kotlin-stdlib-lua"
     )
 
-    override val gradlePluginId: String = "io.github.kotlua"
+    override val gradlePluginId: String = "io.github.kotlua-project"
 
     override val gradlePlatformIds: List<KotlinPlatform> = emptyList()
 

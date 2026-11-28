@@ -19,6 +19,7 @@ import io.github.kotlua.ide.fir.LuaSessionComponentDelegate
 import io.github.kotlua.ide.fir.LuaSessionConfigurationDelegate
 import io.github.kotlua.ide.platform.LuaIdePlatformKind
 import io.github.kotlua.ide.platform.LuaLibraryKind
+import io.github.kotlua.library.isLuaStdlib
 import io.github.kotlua.platform.LuaPlatform
 import io.github.kotlua.platform.LuaPlatforms
 import io.github.kotlua.platform.isLua
@@ -50,10 +51,6 @@ object LuaPlatformHooks {
     private val LOG = logger<LuaPlatformHooks>()
     private var luaComponentRegistrationInstance: Any? = null
     private var luaSessionConfigurationClass: Class<*>? = null
-
-    // TODO: use kotlua-fir artifact
-    const val LUA_PLATFORM_NAME: String = "LUA"
-    const val KOTLIN_LUA_STDLIB_NAME: String = "kotlin-stdlib-lua"
 
     @JvmStatic
     @Synchronized
@@ -135,15 +132,7 @@ object LuaPlatformHooks {
 
     @JvmStatic
     fun isLuaStdlib(library: Any?): Boolean {
-        val baseLib = library as? BaseKotlinLibrary ?: return false
-        val properties = baseLib.manifestProperties
-
-        val builtinsPlatform = properties.getProperty(KLIB_PROPERTY_BUILTINS_PLATFORM)
-        val uniqueName = properties.getProperty(KLIB_PROPERTY_UNIQUE_NAME)
-
-        val isLua = builtinsPlatform.equals(LUA_PLATFORM_NAME, ignoreCase = true)
-        val isStdlibName = uniqueName == KOTLIN_LUA_STDLIB_NAME || uniqueName == "stdlib" || uniqueName == "kotlin"
-        return isLua && isStdlibName
+        return (library as? BaseKotlinLibrary)?.isLuaStdlib ?: false
     }
 
     @JvmStatic

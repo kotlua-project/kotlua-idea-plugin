@@ -1,8 +1,4 @@
 <idea-plugin>
-    <id>io.github.kotlua</id>
-    <name>Kotlua</name>
-    <vendor>Kotlua Authors</vendor>
-
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.gradle</depends>
     <depends>org.jetbrains.kotlin</depends>
@@ -10,14 +6,18 @@
     <extensions defaultExtensionNs="com.intellij">
         <externalProjectDataService
                 implementation="io.github.kotlua.ide.gradle.KotluaFacetDataService"/>
-<!--        <projectService-->
-<!--                serviceInterface="org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider"-->
-<!--                serviceImplementation="io.github.kotlua.ide.IDEProjectStructureProviderWrapper"-->
-<!--                overrides="true"/>-->
+
         <applicationInitializedListener
                 implementation="io.github.kotlua.ide.PatcherListener"/>
 
         <library.type implementation="io.github.kotlua.ide.platform.KotluaLibraryType"/>
+
+        <configurationType
+                implementation="io.github.kotlua.ide.run.KotluaRunConfigurationType"/>
+        <runConfigurationProducer
+                implementation="io.github.kotlua.ide.run.KotluaRunConfigurationProducer"/>
+        <programRunner
+                implementation="io.github.kotlua.ide.run.KotluaProgramRunner"/>
     </extensions>
 
     <extensions defaultExtensionNs="org.jetbrains.kotlin">
@@ -30,8 +30,6 @@
         <idePlatformKindTooling
                 implementation="io.github.kotlua.ide.platform.LuaIdePlatformKindTooling"/>
 
-        <!-- <bundledFirCompilerPluginProvider
-                implementation="io.github.kotlua.ide.fir.KotluaBundledFirCompilerPluginProvider"/> -->
     </extensions>
 
     <extensions defaultExtensionNs="org.jetbrains.plugins.gradle">

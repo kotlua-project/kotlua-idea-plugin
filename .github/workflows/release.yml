@@ -1,0 +1,89 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Determine plugin version
+        id: ver
+        run: |
+          IDE_VER=$(grep '^kotlua.ide.version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          SINCE=$(grep '^kotlua.ide.sinceBuild=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          UNTIL=$(grep '^kotlua.ide.untilBuild=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            RAW_TAG="${GITHUB_REF_NAME#v}"
+            PLUGIN_VER="${RAW_TAG#${IDE_VER}-}"
+          else
+            BASE_VER=$(grep '^kotlua.plugin.version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+            PLUGIN_VER="${BASE_VER%-SNAPSHOT}-SNAPSHOT"
+          fi
+          echo "ide_version=$IDE_VER" >> "$GITHUB_OUTPUT"
+          echo "since_build=$SINCE" >> "$GITHUB_OUTPUT"
+          echo "until_build=$UNTIL" >> "$GITHUB_OUTPUT"
+          echo "plugin_version=$PLUGIN_VER" >> "$GITHUB_OUTPUT"
+          echo "full_version=${IDE_VER}-${PLUGIN_VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build plugin archive
+        run: ./gradlew buildPlugin -Pkotlua.plugin.version=${{ steps.ver.outputs.plugin_version }}
+
+      - name: Upload build artifact (for non-tag builds)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kotlua-idea-plugin-${{ steps.ver.outputs.full_version }}
+          path: build/distributions/*.zip
+
+      - name: Generate checksums and release notes
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          cd build/distributions
+          for f in *.zip; do
+            sha256sum "$f" > "${f}.sha256"
+            md5sum "$f" > "${f}.md5"
+          done
+
+          {
+            echo "## Compatibility"
+            echo "- IntelliJ IDEA: \`${{ steps.ver.outputs.ide_version }}\` (\`sinceBuild=${{ steps.ver.outputs.since_build }}\`, \`untilBuild=${{ steps.ver.outputs.until_build }}\`)"
+            echo ""
+            echo "## Checksums"
+            echo "| File | SHA-256 | MD5 |"
+            echo "| --- | --- | --- |"
+            for f in *.zip; do
+              SHA=$(cut -d' ' -f1 "${f}.sha256")
+              MD5=$(cut -d' ' -f1 "${f}.md5")
+              echo "| \`$f\` | \`$SHA\` | \`$MD5\` |"
+            done
+          } > "${{ github.workspace }}/release-notes.md"
+
+      - name: Create GitHub Release
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/distributions/*.zip
+            build/distributions/*.zip.sha256
+            build/distributions/*.zip.md5
+          body_path: release-notes.md
+          generate_release_notes: true

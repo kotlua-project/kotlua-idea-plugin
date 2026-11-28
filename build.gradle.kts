@@ -26,19 +26,29 @@ val localProperties = Properties().apply {
     }
 }
 
+val <T : Any> Provider<T>.orError: T
+    get() = orNull ?: throw GradleException("Property is not initialized")
+
 val localIdePath: String? = localProperties.getProperty("local.ide.path")
+
+val pluginVersion = providers.gradleProperty("kotlua.plugin.version").orError
+val ideVersion = providers.gradleProperty("kotlua.ide.version").orError
+val ideSinceBuild = providers.gradleProperty("kotlua.ide.sinceBuild").orError
+val ideUntilBuild = providers.gradleProperty("kotlua.ide.untilBuild").orError
 
 dependencies {
     implementation(projects.common)
     implementation(libs.bytebuddy)
     implementation(libs.bytebuddyAgent)
+    implementation(libs.kotlua.compilerApi)
+    implementation(libs.kotlua.toolingModel)
     intellijPlatform {
         pluginComposedModule(projects.common)
         pluginComposedModule(projects.ideaPlugin)
         if (!localIdePath.isNullOrEmpty()) {
             local(localIdePath)
         } else {
-            intellijIdea("2026.2.2")
+            intellijIdea(ideVersion)
         }
         bundledPlugins(
             "org.jetbrains.kotlin",
@@ -47,13 +57,19 @@ dependencies {
     }
 }
 
+version = "$ideVersion-$pluginVersion"
+
 intellijPlatform {
     pluginConfiguration {
         id = "io.github.kotlua"
         name = "kotlua"
-        version = "0.1.0"
+        version = "$ideVersion-$pluginVersion"
         vendor {
             name = "Kotlua Authors"
+        }
+        ideaVersion {
+            sinceBuild = ideSinceBuild
+            untilBuild = ideUntilBuild
         }
     }
 }
