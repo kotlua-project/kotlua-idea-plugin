@@ -45,7 +45,6 @@ import org.jetbrains.kotlin.idea.facet.getOrCreateFacet
 import org.jetbrains.kotlin.idea.facet.noVersionAutoAdvance
 import org.jetbrains.kotlin.idea.gradleJava.migrateNonJvmSourceFolders
 import org.jetbrains.kotlin.idea.gradleJava.pathAsUrl
-import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.plugins.gradle.model.data.GradleSourceSetData
 import org.jetbrains.plugins.gradle.util.GradleConstants
 import java.io.File
@@ -87,6 +86,11 @@ class KotluaFacetDataService : AbstractProjectDataService<KotluaGradleModel, Voi
                 populateNonJvmSourceRootTypes(commonNode, commonIdeModule)
 
                 configureCommonKotlinFacet(commonIdeModule, model, modelsProvider)
+                attachKlibLibraries(
+                    rootModel,
+                    model.defaultCommonCompilationOrNull?.compileClasspath.orEmpty(),
+                    modelsProvider,
+                )
             }
 
             if (luaIdeModule != null) {
@@ -99,8 +103,11 @@ class KotluaFacetDataService : AbstractProjectDataService<KotluaGradleModel, Voi
                 populateNonJvmSourceRootTypes(luaNode, luaIdeModule)
 
                 configureLuaKotlinFacet(luaIdeModule, commonIdeModule, model, modelsProvider)
-
-                attachKlibLibraries(rootModel, model, modelsProvider)
+                attachKlibLibraries(
+                    rootModel,
+                    model.defaultMainCompilationOrNull?.compileClasspath.orEmpty(),
+                    modelsProvider,
+                )
             }
         }
     }
@@ -115,7 +122,7 @@ class KotluaFacetDataService : AbstractProjectDataService<KotluaGradleModel, Voi
 
         with(facet.configuration.settings) {
             useProjectSettings = false
-            targetPlatform = CommonPlatforms.defaultCommonPlatform
+            targetPlatform = LuaPlatforms.defaultLuaPlatform
             val args = LuaIdePlatformKind.createArguments()
             model.defaultCommonCompilationOrNull?.let { compilation ->
                 parseCommandLineArguments(compilation.compilerArguments, args)
@@ -171,11 +178,9 @@ class KotluaFacetDataService : AbstractProjectDataService<KotluaGradleModel, Voi
 
     private fun attachKlibLibraries(
         rootModel: ModifiableRootModel,
-        model: KotluaGradleModel,
+        classpath: Collection<File>,
         modelsProvider: IdeModifiableModelsProvider,
     ) {
-        val classpath = model.defaultMainCompilationOrNull?.compileClasspath ?: return
-
         for (klibFile in classpath) {
             val libName = "Kotlua: ${klibFile.nameWithoutExtension}"
 
