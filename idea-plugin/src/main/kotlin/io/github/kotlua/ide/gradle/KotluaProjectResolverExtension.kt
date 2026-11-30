@@ -10,11 +10,11 @@ import com.intellij.openapi.externalSystem.model.project.ModuleDependencyData
 import com.intellij.openapi.externalSystem.model.project.ProjectData
 import com.intellij.openapi.externalSystem.util.ExternalSystemApiUtil
 import com.intellij.openapi.roots.DependencyScope
+import io.github.kotlua.gradle.model.DEFAULT_LUA_MAIN_SOURCE_SET_NAME
 import io.github.kotlua.gradle.model.KotluaGradleModel
 import io.github.kotlua.gradle.model.KotluaModelProvider
-import io.github.kotlua.ide.gradle.model.DEFAULT_LUA_MAIN_SOURCE_SET_NAME
+import io.github.kotlua.gradle.model.defaultMainCompilationOrNull
 import io.github.kotlua.ide.gradle.model.DefaultKotluaGradleModel
-import io.github.kotlua.ide.gradle.model.defaultMainCompilationOrNull
 import org.gradle.tooling.model.idea.IdeaModule
 import org.jetbrains.plugins.gradle.model.ProjectImportModelProvider
 import org.jetbrains.plugins.gradle.model.data.GradleSourceSetData

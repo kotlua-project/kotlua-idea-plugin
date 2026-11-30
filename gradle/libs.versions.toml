@@ -5,7 +5,7 @@ spotless = "8.10.3"
 detekt = "2.0.0-alpha.6"
 intellijPlatform = "2.19.0"
 bytebuddy = "1.18.17"
-kotlua = "2.4.21-0.1.0"
+kotlua = "2.4.21-0.1.1"
 
 [libraries]
 junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
